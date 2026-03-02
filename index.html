@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rate Your Experience</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #1a1a2e;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      padding: 56px 40px;
+      text-align: center;
+      animation: cardIn 0.5s ease-out;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon-wrapper {
+      width: 64px; height: 64px;
+      margin: 0 auto 28px;
+      background: linear-gradient(135deg, #f0f4ff, #e8eeff);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .icon-wrapper svg {
+      width: 32px; height: 32px;
+      fill: none; stroke: #4a6cf7; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    h1 {
+      font-size: 26px; font-weight: 700; color: #1a1a2e;
+      margin-bottom: 10px; letter-spacing: -0.3px; line-height: 1.3;
+    }
+
+    .subtitle {
+      font-size: 16px; color: #6b7280;
+      margin-bottom: 44px; line-height: 1.5;
+    }
+
+    .divider {
+      width: 48px; height: 3px;
+      background: linear-gradient(90deg, #4a6cf7, #7c9cff);
+      border-radius: 3px; margin: 0 auto 44px;
+    }
+
+    .stars-container {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; margin-bottom: 32px;
+    }
+
+    .star {
+      cursor: pointer; width: 52px; height: 52px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star svg {
+      width: 100%; height: 100%;
+      transition: fill 0.2s ease, stroke 0.2s ease, filter 0.25s ease;
+      fill: #e5e7eb; stroke: #d1d5db; stroke-width: 1.5;
+    }
+
+    .star.active svg, .star.hovered svg {
+      fill: #fbbf24; stroke: #f59e0b;
+      filter: drop-shadow(0 2px 8px rgba(251,191,36,0.45));
+    }
+
+    .star:hover { transform: scale(1.2); }
+    .star.active { animation: popStar 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes popStar {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .rating-label {
+      font-size: 15px; color: #9ca3af;
+      min-height: 24px; transition: color 0.2s ease; margin-bottom: 8px;
+    }
+    .rating-label.visible { color: #4b5563; }
+
+    .redirect-notice {
+      font-size: 13px; opacity: 0; transition: opacity 0.3s ease;
+      min-height: 20px; color: #9ca3af;
+    }
+    .redirect-notice.show { opacity: 1; }
+
+    /* ===== FEEDBACK FORM ===== */
+
+    .feedback-section {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.4s ease 0.1s,
+                  margin-top 0.4s ease;
+      margin-top: 0;
+    }
+
+    .feedback-section.visible {
+      max-height: 800px;
+      opacity: 1;
+      margin-top: 36px;
+    }
+
+    .feedback-divider {
+      width: 100%; height: 1px;
+      background: #f0f0f0;
+      margin-bottom: 32px;
+    }
+
+    .feedback-heading {
+      font-size: 18px; font-weight: 600; color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .feedback-subtext {
+      font-size: 14px; color: #9ca3af;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px; font-weight: 600; color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .form-label .optional {
+      font-weight: 400; color: #9ca3af;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #1a1a2e;
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: #4a6cf7;
+      box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+      background: #ffffff;
+    }
+
+    .form-input.error,
+    .form-textarea.error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+
+    .error-message {
+      font-size: 12px; color: #ef4444;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-message.show { display: block; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px 24px;
+      font-size: 16px; font-weight: 600; font-family: inherit;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4a6cf7, #6b8cff);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      margin-top: 8px;
+      position: relative;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(74, 108, 247, 0.35);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+
+    .submit-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .submit-btn .btn-text,
+    .submit-btn .btn-loading {
+      transition: opacity 0.2s ease;
+    }
+
+    .submit-btn .btn-loading {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .submit-btn.loading .btn-text { opacity: 0; }
+    .submit-btn.loading .btn-loading { opacity: 1; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== THANK YOU STATE ===== */
+
+    .thank-you-section {
+      display: none;
+      text-align: center;
+      animation: fadeUp 0.5s ease-out;
+    }
+
+    .thank-you-section.visible { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .thank-you-icon {
+      width: 72px; height: 72px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .thank-you-icon svg {
+      width: 36px; height: 36px;
+      stroke: #059669; stroke-width: 2.5;
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .thank-you-heading {
+      font-size: 22px; font-weight: 700; color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+
+    .thank-you-text {
+      font-size: 15px; color: #6b7280;
+      line-height: 1.6;
+    }
+
+    .submit-error {
+      font-size: 13px; color: #ef4444;
+      margin-top: 12px;
+      display: none;
+      text-align: center;
+    }
+
+    .submit-error.show { display: block; }
+
+    /* ===== RESPONSIVE ===== */
+
+    @media (max-width: 480px) {
+      .card { padding: 40px 24px; border-radius: 16px; }
+      h1 { font-size: 22px; }
+      .subtitle { font-size: 15px; margin-bottom: 36px; }
+      .stars-container { gap: 8px; }
+      .star { width: 44px; height: 44px; }
+      .icon-wrapper { width: 56px; height: 56px; }
+      .icon-wrapper svg { width: 28px; height: 28px; }
+      .feedback-heading { font-size: 16px; }
+      .form-input, .form-textarea { padding: 11px 14px; font-size: 14px; }
+      .submit-btn { padding: 13px 20px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-wrapper">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    <h1>How was your experience with us?</h1>
+    <p class="subtitle">Your feedback helps us improve.</p>
+    <div class="divider"></div>
+    <div class="stars-container" id="stars">
+      <div class="star" data-value="1"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="star" data-value="2"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="star" data-value="3"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="star" data-value="4"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="star" data-value="5"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    </div>
+    <div class="rating-label" id="ratingLabel">Tap a star to rate</div>
+    <div class="redirect-notice" id="redirectNotice"></div>
+
+    <!-- INLINE FEEDBACK FORM (new) -->
+    <div class="feedback-section" id="feedbackSection">
+      <div class="feedback-divider"></div>
+      <p class="feedback-heading">We'd love to hear more</p>
+      <p class="feedback-subtext">Tell us what we can do better.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="fbName">Name</label>
+        <input class="form-input" type="text" id="fbName" placeholder="Your full name" autocomplete="name">
+        <div class="error-message" id="nameError">Please enter your name.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fbPhone">Phone <span class="optional">(optional)</span></label>
+        <input class="form-input" type="tel" id="fbPhone" placeholder="Your phone number" autocomplete="tel">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fbEmail">Email <span class="optional">(optional)</span></label>
+        <input class="form-input" type="email" id="fbEmail" placeholder="you@example.com" autocomplete="email">
+        <div class="error-message" id="emailError">Please enter a valid email address.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fbFeedback">Feedback</label>
+        <textarea class="form-textarea" id="fbFeedback" placeholder="What could we have done better?"></textarea>
+        <div class="error-message" id="feedbackError">Please share your feedback.</div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" type="button">
+        <span class="btn-text">Submit Feedback</span>
+        <span class="btn-loading"><span class="spinner"></span> Sending&hellip;</span>
+      </button>
+
+      <div class="submit-error" id="submitError">Something went wrong. Please try again.</div>
+    </div>
+
+    <!-- THANK YOU STATE (new) -->
+    <div class="thank-you-section" id="thankYouSection">
+      <div class="thank-you-icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <p class="thank-you-heading">Thank you!</p>
+      <p class="thank-you-text">Your feedback has been received.<br>We truly appreciate you taking the time to help us improve.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ===== CONFIGURE =====
+      var GOOGLE_REVIEW_LINK = "https://YOUR_GOOGLE_REVIEW_LINK";
+      var WEBHOOK_URL = "https://services.leadconnectorhq.com/hooks/7zN8bpRVbMgzojEK7Fzi/webhook-trigger/acb24250-57e5-4962-96ee-c810a8b47b4c";
+      var REDIRECT_DELAY = 800;
+      // =====================
+
+      var labels = { 1: "Poor", 2: "Fair", 3: "Good", 4: "Very Good", 5: "Excellent!" };
+
+      var starsContainer = document.getElementById("stars");
+      var allStars = starsContainer.querySelectorAll(".star");
+      var ratingLabel = document.getElementById("ratingLabel");
+      var redirectNotice = document.getElementById("redirectNotice");
+      var feedbackSection = document.getElementById("feedbackSection");
+      var thankYouSection = document.getElementById("thankYouSection");
+      var submitBtn = document.getElementById("submitBtn");
+      var submitError = document.getElementById("submitError");
+
+      var fbName = document.getElementById("fbName");
+      var fbPhone = document.getElementById("fbPhone");
+      var fbEmail = document.getElementById("fbEmail");
+      var fbFeedback = document.getElementById("fbFeedback");
+      var nameError = document.getElementById("nameError");
+      var emailError = document.getElementById("emailError");
+      var feedbackError = document.getElementById("feedbackError");
+
+      var selectedRating = 0;
+      var isRedirecting = false;
+
+      // ===== EXISTING STAR LOGIC (preserved) =====
+
+      function highlightStars(count, cls) {
+        allStars.forEach(function (s, i) {
+          if (i < count) s.classList.add(cls); else s.classList.remove(cls);
+        });
+      }
+
+      function updateLabel(rating) {
+        if (rating > 0) {
+          ratingLabel.textContent = labels[rating];
+          ratingLabel.classList.add("visible");
+        } else if (selectedRating > 0) {
+          ratingLabel.textContent = labels[selectedRating];
+          ratingLabel.classList.add("visible");
+        } else {
+          ratingLabel.textContent = "Tap a star to rate";
+          ratingLabel.classList.remove("visible");
+        }
+      }
+
+      allStars.forEach(function (star) {
+        star.addEventListener("mouseenter", function () {
+          if (isRedirecting) return;
+          highlightStars(parseInt(star.dataset.value), "hovered");
+          updateLabel(parseInt(star.dataset.value));
+        });
+
+        star.addEventListener("mouseleave", function () {
+          if (isRedirecting) return;
+          highlightStars(0, "hovered");
+          updateLabel(0);
+        });
+
+        star.addEventListener("click", function () {
+          if (isRedirecting) return;
+          selectedRating = parseInt(star.dataset.value);
+
+          highlightStars(0, "hovered");
+          highlightStars(selectedRating, "active");
+          updateLabel(selectedRating);
+
+          if (selectedRating === 5) {
+            // ★★★★★ → Google Review redirect (unchanged)
+            isRedirecting = true;
+            feedbackSection.classList.remove("visible");
+            redirectNotice.textContent = "Thank you! Redirecting to leave a review\u2026";
+            redirectNotice.classList.add("show");
+            setTimeout(function () { window.location.href = GOOGLE_REVIEW_LINK; }, REDIRECT_DELAY);
+          } else {
+            // ★–★★★★ → Show inline feedback form (new)
+            redirectNotice.textContent = "";
+            redirectNotice.classList.remove("show");
+            feedbackSection.classList.add("visible");
+            setTimeout(function () {
+              feedbackSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 200);
+          }
+        });
+      });
+
+      starsContainer.addEventListener("mouseleave", function () {
+        if (isRedirecting) return;
+        highlightStars(0, "hovered");
+        highlightStars(selectedRating, "active");
+        updateLabel(0);
+      });
+
+      // ===== FORM VALIDATION (new) =====
+
+      function clearValidation() {
+        fbName.classList.remove("error");
+        fbEmail.classList.remove("error");
+        fbFeedback.classList.remove("error");
+        nameError.classList.remove("show");
+        emailError.classList.remove("show");
+        feedbackError.classList.remove("show");
+        submitError.classList.remove("show");
+      }
+
+      function validateForm() {
+        var valid = true;
+        clearValidation();
+
+        if (!fbName.value.trim()) {
+          fbName.classList.add("error");
+          nameError.classList.add("show");
+          valid = false;
+        }
+
+        var emailVal = fbEmail.value.trim();
+        if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          fbEmail.classList.add("error");
+          emailError.classList.add("show");
+          valid = false;
+        }
+
+        if (!fbFeedback.value.trim()) {
+          fbFeedback.classList.add("error");
+          feedbackError.classList.add("show");
+          valid = false;
+        }
+
+        return valid;
+      }
+
+      // Clear errors on input
+      fbName.addEventListener("input", function () {
+        fbName.classList.remove("error"); nameError.classList.remove("show");
+      });
+      fbEmail.addEventListener("input", function () {
+        fbEmail.classList.remove("error"); emailError.classList.remove("show");
+      });
+      fbFeedback.addEventListener("input", function () {
+        fbFeedback.classList.remove("error"); feedbackError.classList.remove("show");
+      });
+
+      // ===== FORM SUBMISSION (new) =====
+
+      submitBtn.addEventListener("click", function () {
+        if (!validateForm()) return;
+
+        submitBtn.classList.add("loading");
+        submitBtn.disabled = true;
+        submitError.classList.remove("show");
+
+        var payload = {
+          name: fbName.value.trim(),
+          phone: fbPhone.value.trim(),
+          email: fbEmail.value.trim(),
+          rating: selectedRating,
+          feedback: fbFeedback.value.trim(),
+          timestamp: new Date().toISOString()
+        };
+
+        fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Server error");
+          // Success → hide form, show thank-you
+          feedbackSection.classList.remove("visible");
+          setTimeout(function () {
+            feedbackSection.style.display = "none";
+            thankYouSection.classList.add("visible");
+            thankYouSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }, 400);
+        })
+        .catch(function () {
+          submitError.classList.add("show");
+          submitBtn.classList.remove("loading");
+          submitBtn.disabled = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
